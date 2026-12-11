@@ -154,7 +154,7 @@ export const useCreateWithDatasets = () => {
 
   // Validation
   const isNameOverLimit = name.length > 200;
-  const isDescriptionOverLimit = description.length > 500;
+  const isDescriptionOverLimit = description.length > 5000;
   const canSubmit =
     isValid && !isSubmitting && !isNameOverLimit && !isDescriptionOverLimit;
 

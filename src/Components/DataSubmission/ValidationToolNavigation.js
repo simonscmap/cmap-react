@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { ArrowBack, ArrowForward } from '@material-ui/icons';
 import { Tooltip, Badge } from '@material-ui/core';
 import { useSelector } from 'react-redux';
@@ -9,6 +9,7 @@ import { makeStyles, withStyles } from '@material-ui/core/styles';
 import states from '../../enums/asyncRequestStates';
 import ErrorStatus from './ValidationToolErrorStatus';
 import DataStatus from './ValidationToolDataSummary';
+import ReviewModal from './reviewModal/ReviewModal';
 
 const useStyles = makeStyles((theme) => ({
   navigationWrapper: {
@@ -97,6 +98,16 @@ const Navigation = (props) => {
   const hasErrors = errorSum > 0;
   const onUploadStep = step === 0;
 
+  const handleReview = () => {
+      setReviewModalOpen(true);
+    };
+  
+    const handleCloseReview = () => {
+      setReviewModalOpen(false);
+    };
+  
+    const [reviewModalOpen, setReviewModalOpen] = useState(false);
+
   const forwardArrowTooltip = onUploadStep
     ? 'Upload File to Proceed'
     : onLastStep && hasErrors
@@ -106,6 +117,10 @@ const Navigation = (props) => {
   const backArrowTooltip = onUploadStep
     ? 'No Prior Step'
     : `Back to ${getStepLabel(step - 1)}`;
+
+  const reviewTooltip = onUploadStep
+    ? 'No Prior Step'
+    : `Review Your Metadata`;
 
   if (submissionUploadState === states.succeeded) {
     return <div className={cl.navigationWrapper}></div>;
@@ -137,6 +152,27 @@ const Navigation = (props) => {
           </Tooltip>
         </div>
 
+        {/* <ReviewModal
+          open={reviewModalOpen} 
+          onClose={() => setReviewModalOpen(false)} />
+
+        <div className={cl.refHolder}>
+          <Tooltip title={reviewTooltip}>
+            <span>
+              <StepButton
+                size="small"
+                color="primary"
+                variant="contained"
+                onClick={handleReview}
+                disabled={preventNext}
+                className={cl.stepButton}
+              >
+                {'Review'}
+              </StepButton>
+            </span>
+          </Tooltip>
+        </div> */}
+
         <div className={cl.refHolder}>
           <Tooltip title={forwardArrowTooltip}>
             <span>
@@ -154,6 +190,8 @@ const Navigation = (props) => {
             </span>
           </Tooltip>
         </div>
+
+      
       </div>
 
       <div className={cl.rightSection}>

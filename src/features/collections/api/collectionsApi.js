@@ -35,7 +35,7 @@ import { fetchPreviewFromLocalDb } from './localPreviewAdapter';
  * @typedef {Object} Collection
  * @property {number} id - Unique collection identifier
  * @property {string} name - Collection name (max 200 chars)
- * @property {string|null} description - Collection description (max 500 chars)
+ * @property {string|null} description - Collection description (max 5000 chars)
  * @property {boolean} isPublic - Whether collection is publicly visible
  * @property {string} createdDate - ISO 8601 UTC timestamp
  * @property {string} modifiedDate - ISO 8601 UTC timestamp
@@ -53,7 +53,7 @@ import { fetchPreviewFromLocalDb } from './localPreviewAdapter';
  * @typedef {Object} CollectionDetail - Detailed collection response (from detail endpoint)
  * @property {number} id - Unique collection identifier
  * @property {string} name - Collection name (max 200 chars)
- * @property {string|null} description - Collection description (max 500 chars)
+ * @property {string|null} description - Collection description (max 5000 chars)
  * @property {boolean} isPublic - Whether collection is publicly visible
  * @property {string} createdDate - ISO 8601 UTC timestamp
  * @property {string} modifiedDate - ISO 8601 UTC timestamp
@@ -147,7 +147,7 @@ collectionsAPI.getCollection = collectionsAPI.getCollectionById;
  * Create a new collection with optional datasets
  * @param {Object} data - Collection creation data
  * @param {string} data.collectionName - Collection name (required, 1-200 characters)
- * @param {string} [data.description] - Collection description (optional, 0-500 characters)
+ * @param {string} [data.description] - Collection description (optional, 0-5000 characters)
  * @param {boolean} [data.isPublic=false] - Whether collection is publicly visible (default false)
  * @param {string[]} [data.datasets] - Array of dataset short names to add to collection
  * @returns {Promise<Response>} Response body: Complete collection object with all metadata
@@ -190,7 +190,7 @@ collectionsAPI.deleteCollection = async (id) => {
  * @param {number} id - Collection ID (positive integer)
  * @param {Object} data - Collection update data
  * @param {string} data.collectionName - Collection name (required, 5-200 characters)
- * @param {string} data.description - Collection description (required, 0-500 characters)
+ * @param {string} data.description - Collection description (required, 0-5000 characters)
  * @param {boolean} data.isPublic - Whether collection is publicly visible (required)
  * @param {string[]} data.datasets - Array of dataset short names (required, can be empty)
  * @returns {Promise<Response>} Response body: Complete collection object with all metadata

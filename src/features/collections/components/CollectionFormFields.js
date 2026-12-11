@@ -32,7 +32,7 @@ import { useCollectionFormStyles } from './collectionFormStyles';
  * @param {string} nameErrorMessage - Error message for name field
  * @param {string} descriptionError - Error message for description field
  * @param {boolean} isNameOverLimit - Name exceeds 200 characters
- * @param {boolean} isDescriptionOverLimit - Description exceeds 500 characters
+ * @param {boolean} isDescriptionOverLimit - Description exceeds 5000 characters
  * @param {string} className - Additional CSS class
  * @param {boolean} isEdit - If true, uses compact visibility variant (single line, no borders)
  */
@@ -173,7 +173,7 @@ const CollectionFormFields = ({
               <span>
                 {isDescriptionOverLimit && (
                   <span className={classes.helperTextUnavailable}>
-                    Description cannot exceed 500 characters
+                    Description cannot exceed 5000 characters
                   </span>
                 )}
               </span>
@@ -184,7 +184,7 @@ const CollectionFormFields = ({
                     : classes.characterCount
                 }
               >
-                {description.length}/500 characters
+                {description.length}/5000 characters
               </span>
             </span>
           }

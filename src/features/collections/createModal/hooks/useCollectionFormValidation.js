@@ -100,8 +100,8 @@ export const useCollectionFormValidation = (
   }, [name, originalName]);
 
   useEffect(() => {
-    if (description.length > 500) {
-      setDescriptionError('Description cannot exceed 500 characters');
+    if (description.length > 5000) {
+      setDescriptionError('Description cannot exceed 5000 characters');
     } else {
       setDescriptionError('');
     }
@@ -116,7 +116,7 @@ export const useCollectionFormValidation = (
   const isValid =
     (nameValidationState === 'available' ||
       nameValidationState === 'unchanged') &&
-    description.length <= 500;
+    description.length <= 5000;
 
   return {
     nameValidationState,

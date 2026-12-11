@@ -9,7 +9,7 @@
  */
 
 import { renderHook, act } from '@testing-library/react-hooks';
-import { useCollectionFormValidation } from '../useCollectionFormValidation';
+import { useCollectionFormValidation } from '../../hooks/useCollectionFormValidation';
 
 // Mock the API module
 const mockVerifyCollectionName = jest.fn();
@@ -360,7 +360,7 @@ describe('useCollectionFormValidation - Edit Context', () => {
     it('should validate description independently of collectionId', () => {
       mockVerifyCollectionName.mockResolvedValue(true);
 
-      const longDescription = 'A'.repeat(501); // Too long
+      const longDescription = 'A'.repeat(5001); // Too long
 
       const { result } = renderHook(() =>
         useCollectionFormValidation(
@@ -373,7 +373,7 @@ describe('useCollectionFormValidation - Edit Context', () => {
       );
 
       expect(result.current.descriptionError).toBe(
-        'Description cannot exceed 500 characters',
+        'Description cannot exceed 5000 characters',
       );
     });
 
@@ -396,7 +396,7 @@ describe('useCollectionFormValidation - Edit Context', () => {
     it('should mark form as invalid when description exceeds limit even with available name', async () => {
       mockVerifyCollectionName.mockResolvedValue(true);
 
-      const longDescription = 'A'.repeat(501);
+      const longDescription = 'A'.repeat(5001);
 
       const { result, waitForNextUpdate } = renderHook(() =>
         useCollectionFormValidation(
@@ -416,7 +416,7 @@ describe('useCollectionFormValidation - Edit Context', () => {
 
       expect(result.current.nameValidationState).toBe('available');
       expect(result.current.descriptionError).toBe(
-        'Description cannot exceed 500 characters',
+        'Description cannot exceed 5000 characters',
       );
       expect(result.current.isValid).toBe(false); // Invalid due to description
     });
@@ -609,10 +609,10 @@ describe('useCollectionFormValidation - Edit Context', () => {
       expect(result.current.nameValidationState).toBe('available');
     });
 
-    it('should handle description exactly at maximum length (500 chars)', () => {
+    it('should allow a description exactly at the 5000-character limit', () => {
       mockVerifyCollectionName.mockResolvedValue(true);
 
-      const maxDescription = 'A'.repeat(500); // Exactly 500 chars
+      const maxDescription = 'A'.repeat(5000);
 
       const { result } = renderHook(() =>
         useCollectionFormValidation(
@@ -621,10 +621,12 @@ describe('useCollectionFormValidation - Edit Context', () => {
           mockVerifyCollectionName,
           100,
           123,
+          'Valid Name',
         ),
       );
 
       expect(result.current.descriptionError).toBe('');
+      expect(result.current.isValid).toBe(true);
     });
 
     it('should handle collectionId as 0 (valid ID)', async () => {

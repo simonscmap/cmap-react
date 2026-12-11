@@ -358,7 +358,7 @@ describe('collectionsAPI.updateCollection', () => {
       expect(sentData.collectionName).toHaveLength(200);
     });
 
-    it('should handle description at maximum length (500 chars)', async () => {
+    it('should handle description at maximum length (5000 chars)', async () => {
       const mockResponse = {
         ok: true,
         status: 200,
@@ -366,7 +366,7 @@ describe('collectionsAPI.updateCollection', () => {
       };
       global.fetch.mockResolvedValue(mockResponse);
 
-      const maxLengthDesc = 'B'.repeat(500); // Exactly 500 characters
+      const maxLengthDesc = 'B'.repeat(5000); // Exactly 5000 characters
       const maxLength = {
         ...mockUpdateData,
         description: maxLengthDesc,
@@ -377,7 +377,7 @@ describe('collectionsAPI.updateCollection', () => {
       const fetchOptions = global.fetch.mock.calls[0][1];
       const sentData = JSON.parse(fetchOptions.body);
 
-      expect(sentData.description).toHaveLength(500);
+      expect(sentData.description).toHaveLength(5000);
     });
   });
 
@@ -452,7 +452,7 @@ describe('collectionsAPI.updateCollection', () => {
         status: 400,
         statusText: 'Bad Request',
         json: async () => ({
-          error: 'Description cannot exceed 500 characters',
+          error: 'Description cannot exceed 5000 characters',
         }),
       };
       global.fetch.mockResolvedValue(mockResponse);
@@ -463,7 +463,7 @@ describe('collectionsAPI.updateCollection', () => {
       );
       const errorData = await response.json();
 
-      expect(errorData.error).toBe('Description cannot exceed 500 characters');
+      expect(errorData.error).toBe('Description cannot exceed 5000 characters');
     });
 
     it('should handle error for missing required fields', async () => {

@@ -102,7 +102,7 @@ export const useEditCollection = (collectionId) => {
 
   const isNameOverLimit = collection ? collection.name.length > 200 : false;
   const isDescriptionOverLimit = collection
-    ? (collection.description || '').length > 500
+    ? (collection.description || '').length > 5000
     : false;
 
   const canSaveWithValidation =
