@@ -18,8 +18,10 @@ import CollectionDownloadButton from '../shared/CollectionDownloadButton';
 import useCollectionsStore from '../state/collectionsStore';
 import CollectionDownloadModal from './CollectionDownloadModal';
 import PreviewModal from '../previewModal';
+import PreviewDescription from '../previewDescription';
 import CollectionStatusBadge from '../components/CollectionStatusBadge';
 import { snackbarOpen } from '../../../Redux/actions/ui';
+import ReactMarkdown from 'react-markdown';
 
 const useStyles = makeStyles((theme) => ({
   cardContainer: {
@@ -108,6 +110,7 @@ const FollowedCollectionCard = ({ collection, isPending }) => {
   const [downloadModalOpen, setDownloadModalOpen] = useState(false);
   const [previewModalOpen, setPreviewModalOpen] = useState(false);
   const [unfollowAnchor, setUnfollowAnchor] = useState(null);
+  const [previewDescriptionOpen, setPreviewDescriptionOpen] = useState(false);
 
   const isUnfollowPending = followPendingIds.has(collection.id);
 
@@ -162,6 +165,14 @@ const FollowedCollectionCard = ({ collection, isPending }) => {
     setPreviewModalOpen(false);
   };
 
+  const handlePreviewDescription = () => {
+    setPreviewDescriptionOpen(true);
+  };
+
+  const handleClosePreviewDescription = () => {
+    setPreviewDescriptionOpen(false);
+  }
+
   const handleCloseDownloadModal = () => {
     setDownloadModalOpen(false);
   };
@@ -191,10 +202,20 @@ const FollowedCollectionCard = ({ collection, isPending }) => {
           {collection.description && (
             <Typography
               variant="body2"
+              onClick={handlePreviewDescription}
               paragraph
-              style={{ color: 'white', fontSize: '1rem' }}
+              style={{
+                color: 'white', 
+                fontSize: '1rem',
+                wordWrap: 'break-word',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                display: '-webkit-box',
+                WebkitLineClamp: 3,
+                WebkitBoxOrient: 'vertical',
+              }}
             >
-              {collection.description}
+              <ReactMarkdown source={collection.description} />
             </Typography>
           )}
 
@@ -228,6 +249,15 @@ const FollowedCollectionCard = ({ collection, isPending }) => {
             )}
           </UniversalButton>
           <Box style={{ flexGrow: 1 }} />
+          {collection.description && (
+            <UniversalButton
+              variant="primary"
+              size="medium"
+              onClick={handlePreviewDescription}
+            >
+              DESCRIPTION
+          </UniversalButton>
+          )}
           <Box className={classes.buttonGroup}>
             <CollectionDownloadButton
               disabled={!collection.datasetCount}
@@ -242,6 +272,7 @@ const FollowedCollectionCard = ({ collection, isPending }) => {
           onClose={handleCloseDownloadModal}
           collection={collection}
         />
+        
 
         <ConfirmationPopover
           open={Boolean(unfollowAnchor)}
@@ -257,9 +288,16 @@ const FollowedCollectionCard = ({ collection, isPending }) => {
       </Card>
 
       <PreviewModal
-        key={collection.id}
+        key={`preview-${collection.id}`}
         open={previewModalOpen}
         onClose={handleClosePreview}
+        collection={collection}
+      />
+
+      <PreviewDescription
+        key={`description-${collection.id}`}
+        open={previewDescriptionOpen}
+        onClose={handleClosePreviewDescription}
         collection={collection}
       />
 

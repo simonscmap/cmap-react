@@ -18,6 +18,7 @@ import UniversalButton from '../../../shared/components/UniversalButton';
 import useCollectionsStore from '../state/collectionsStore';
 import { snackbarOpen } from '../../../Redux/actions/ui';
 import PreviewModal from '../previewModal';
+import PreviewDescription from '../previewDescription';
 import CollectionDownloadButton from '../shared/CollectionDownloadButton';
 import CollectionDownloadModal from '../myCollections/CollectionDownloadModal';
 import {
@@ -25,6 +26,7 @@ import {
   InvalidDatasetConfirmationDialog,
 } from '../shared/copyCollectionDialogConfig';
 import colors from '../../../enums/colors';
+import ReactMarkdown from 'react-markdown';
 
 const useStyles = makeStyles((theme) => ({
   collectionLink: {
@@ -120,6 +122,7 @@ const PublicCollectionsTable = ({ collections = [] }) => {
   const [previewModalOpen, setPreviewModalOpen] = useState(false);
   const [selectedCollection, setSelectedCollection] = useState(null);
   const [downloadModalOpen, setDownloadModalOpen] = useState(false);
+  const [previewDescriptionOpen, setPreviewDescriptionOpen] = useState(false);
   const [selectedDownloadCollection, setSelectedDownloadCollection] =
     useState(null);
   const [warningDialogOpen, setWarningDialogOpen] = useState(false);
@@ -223,6 +226,11 @@ const PublicCollectionsTable = ({ collections = [] }) => {
     setDownloadModalOpen(true);
   };
 
+  const handleCloseDownload = () => {
+    setDownloadModalOpen(false);
+    setSelectedDownloadCollection(null);
+  };
+
   const handlePreview = (collection) => {
     setSelectedCollection(collection);
     setPreviewModalOpen(true);
@@ -233,10 +241,15 @@ const PublicCollectionsTable = ({ collections = [] }) => {
     setSelectedCollection(null);
   };
 
-  const handleCloseDownload = () => {
-    setDownloadModalOpen(false);
-    setSelectedDownloadCollection(null);
+  const handlePreviewDescription = (collection) => {
+    setSelectedCollection(collection);
+    setPreviewDescriptionOpen(true);
   };
+
+  const handleClosePreviewDescription = () => {
+    setPreviewDescriptionOpen(false);
+    setSelectedCollection(null);
+  }
 
   const tableContainerStyle = {
     maxHeight: 'none',
@@ -252,9 +265,15 @@ const PublicCollectionsTable = ({ collections = [] }) => {
   return (
     <>
       <PreviewModal
-        key={selectedCollection?.id}
+        key={`preview-${selectedCollection?.id}`}
         open={previewModalOpen}
         onClose={handleClosePreview}
+        collection={selectedCollection}
+      />
+      <PreviewDescription
+        key={`description-${selectedCollection?.id}`}
+        open={previewDescriptionOpen}
+        onClose={handleClosePreviewDescription}
         collection={selectedCollection}
       />
       <CollectionDownloadModal
@@ -422,15 +441,16 @@ const PublicCollectionsTable = ({ collections = [] }) => {
                         {collection.name}
                       </Typography>
                       {collection.description && (
-                        <Tooltip
-                          title={collection.description}
-                          classes={{ tooltip: classes.tooltip }}
-                          PopperProps={{
-                            style: { zIndex: 9901 },
-                          }}
-                        >
+                        // <Tooltip
+                        //   title={collection.description}
+                        //   classes={{ tooltip: classes.tooltip }}
+                        //   PopperProps={{
+                        //     style: { zIndex: 9901 },
+                        //   }}
+                        // >
                           <Typography
                             variant="caption"
+                            onClick={() => handlePreviewDescription(collection)}
                             style={{
                               color: 'rgba(255, 255, 255, 0.7)',
                               wordWrap: 'break-word',
@@ -441,9 +461,9 @@ const PublicCollectionsTable = ({ collections = [] }) => {
                               overflow: 'hidden',
                             }}
                           >
-                            {collection.description}
+                            <ReactMarkdown source={collection.description} />
                           </Typography>
-                        </Tooltip>
+                        //</Tooltip>
                       )}
                     </Box>
                   </TableCell>

@@ -3,7 +3,7 @@ import zIndex from '../../../enums/zIndex';
 
 export const usePreviewModalStyles = makeStyles((theme) => ({
   dialogPaper: {
-    width: '900px',
+    width: '100%',
     maxWidth: '90vw',
     backgroundColor: 'rgb(24, 69, 98)',
   },
@@ -54,7 +54,12 @@ export const usePreviewModalStyles = makeStyles((theme) => ({
     color: 'rgba(255, 255, 255, 0.85)',
     fontSize: '0.95rem',
     lineHeight: 1.6,
-    fontStyle: 'italic',
+    '& a': {
+      color: theme.palette.primary.light,
+    },
+    '& a:hover, & a:focus': {
+      color: theme.palette.primary.main,
+    },
   },
   statsSection: {
     marginBottom: theme.spacing(3),

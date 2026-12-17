@@ -5,11 +5,13 @@ import {
   DialogContent,
   IconButton,
   Typography,
+  Box,
 } from '@material-ui/core';
 import { Close } from '@material-ui/icons';
 import MultiDatasetDownloadContainer from '../../multiDatasetDownload/components/MultiDatasetDownloadContainer';
 import { useCollectionDownloadModalStyles } from './styles/collectionDownloadModalStyles';
 import { GeographicBoundaries } from '../../../shared/enum/geographicBoundariesCollections';
+import ReactMarkdown from 'react-markdown';
 
 const CollectionDownloadModal = ({ open, onClose, collection }) => {
   const classes = useCollectionDownloadModalStyles();
@@ -60,6 +62,13 @@ const CollectionDownloadModal = ({ open, onClose, collection }) => {
       </DialogTitle>
 
       <DialogContent className={classes.dialogContent}>
+        {collection.description && (
+              <Box className={classes.descriptionBox}>
+                <Typography className={classes.description}>
+                  <ReactMarkdown source={collection.description} />
+                </Typography>
+              </Box>
+            )}
         <MultiDatasetDownloadContainer
           datasetShortNames={datasetShortNames}
           downloadContext={{ collectionId: collection.id }}

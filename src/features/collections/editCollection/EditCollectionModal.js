@@ -23,6 +23,7 @@ import ConfirmationDialog from '../../../shared/components/ConfirmationDialog';
 import UniversalButton from '../../../shared/components/UniversalButton';
 import zIndex from '../../../enums/zIndex';
 import AddDatasetsModal from '../addDatasets/AddDatasetsModal';
+import CollectionFormDescription from '../components/CollectionFormDescription';
 
 const useStyles = makeStyles((theme) => ({
   dialogPaper: {
@@ -486,17 +487,13 @@ const EditCollectionModal = ({ open, onClose, collectionId }) => {
               </Typography>
               <CollectionFormFields
                 name={collection.name}
-                description={collection.description || ''}
                 isPublic={collection.isPublic}
                 onNameChange={handleNameChangeEvent}
-                onDescriptionChange={handleDescriptionChangeEvent}
                 onVisibilityChange={handleVisibilityChangeEvent}
                 onSetIsPublic={handleSetIsPublic}
                 nameValidationState={nameValidationState}
                 nameErrorMessage={nameErrorMessage}
-                descriptionError={descriptionError}
                 isNameOverLimit={isNameOverLimit}
-                isDescriptionOverLimit={isDescriptionOverLimit}
                 isEdit={true}
                 followerCount={collection.followerCount || 0}
               />
@@ -532,6 +529,21 @@ const EditCollectionModal = ({ open, onClose, collectionId }) => {
                   style={{ marginBottom: 0 }}
                 >
                   Collection Contents
+                </Typography>
+              </Box>
+              <CollectionFormDescription
+                  description={collection.description || ''}
+                  onDescriptionChange={handleDescriptionChangeEvent}
+                  descriptionError={descriptionError}
+                  isDescriptionOverLimit={isDescriptionOverLimit}
+              />
+              <Box className={classes.sectionTitleRow}>
+                <Typography
+                  variant="h6"
+                  className={classes.sectionTitle}
+                  style={{ marginBottom: 0 }}
+                >
+                  Datasets
                 </Typography>
                 <UniversalButton
                   variant="containedPrimary"

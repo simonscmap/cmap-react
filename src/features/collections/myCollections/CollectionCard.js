@@ -19,8 +19,10 @@ import useCollectionsStore from '../state/collectionsStore';
 import CollectionDownloadModal from './CollectionDownloadModal';
 import EditCollectionModal from '../editCollection/EditCollectionModal';
 import PreviewModal from '../previewModal';
+import PreviewDescription from '../previewDescription';
 import CollectionStatusBadge from '../components/CollectionStatusBadge';
 import { snackbarOpen } from '../../../Redux/actions/ui';
+import ReactMarkdown from 'react-markdown';
 
 const useStyles = makeStyles((theme) => ({
   cardContainer: {
@@ -124,6 +126,7 @@ const CollectionCard = ({ collection, isPending = false }) => {
   const [downloadModalOpen, setDownloadModalOpen] = useState(false);
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [previewModalOpen, setPreviewModalOpen] = useState(false);
+  const [previewDescriptionOpen, setPreviewDescriptionOpen] = useState(false);
 
   // Check if this collection is the newly created one
   const isNew = collection.id === justCreatedId;
@@ -166,6 +169,13 @@ const CollectionCard = ({ collection, isPending = false }) => {
   const handleClosePreview = () => {
     setPreviewModalOpen(false);
   };
+  const handlePreviewDescription = () => {
+    setPreviewDescriptionOpen(true);
+  };
+
+  const handleClosePreviewDescription = () => {
+    setPreviewDescriptionOpen(false);
+  }
 
   const handleCloseDownloadModal = () => {
     setDownloadModalOpen(false);
@@ -219,10 +229,20 @@ const CollectionCard = ({ collection, isPending = false }) => {
           {collection.description && (
             <Typography
               variant="body2"
+              onClick={handlePreviewDescription}
               paragraph
-              style={{ color: 'white', fontSize: '1rem' }}
+              style={{
+                color: 'white', 
+                fontSize: '1rem',
+                wordWrap: 'break-word',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                display: '-webkit-box',
+                WebkitLineClamp: 3,
+                WebkitBoxOrient: 'vertical',
+              }}
             >
-              {collection.description}
+              <ReactMarkdown source={collection.description} />
             </Typography>
           )}
 
@@ -265,6 +285,15 @@ const CollectionCard = ({ collection, isPending = false }) => {
             )}
           </Box>
           <Box className={classes.buttonGroup}>
+            {collection.description && (
+            <UniversalButton
+              variant="primary"
+              size="medium"
+              onClick={handlePreviewDescription}
+            >
+              DESCRIPTION
+            </UniversalButton>
+            )}
             <UniversalButton
               variant="primary"
               size="medium"
@@ -296,9 +325,16 @@ const CollectionCard = ({ collection, isPending = false }) => {
       </Card>
 
       <PreviewModal
-        key={collection.id}
+        key={`preview-${collection.id}`}
         open={previewModalOpen}
         onClose={handleClosePreview}
+        collection={collection}
+      />
+
+      <PreviewDescription
+        key={`description-${collection.id}`}
+        open={previewDescriptionOpen}
+        onClose={handleClosePreviewDescription}
         collection={collection}
       />
 

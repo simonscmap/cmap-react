@@ -25,6 +25,7 @@ import {
   checkInvalidDatasets,
   InvalidDatasetConfirmationDialog,
 } from '../shared/copyCollectionDialogConfig';
+import ReactMarkdown from 'react-markdown';
 
 const PreviewModal = ({ open, onClose, collection }) => {
   const classes = usePreviewModalStyles();
@@ -250,7 +251,7 @@ const PreviewModal = ({ open, onClose, collection }) => {
             {collection.description && (
               <Box className={classes.descriptionBox}>
                 <Typography className={classes.description}>
-                  {collection.description}
+                  <ReactMarkdown source={collection.description} />
                 </Typography>
               </Box>
             )}

@@ -25,30 +25,23 @@ import { useCollectionFormStyles } from './collectionFormStyles';
  * @param {string} description - Current description value
  * @param {boolean} isPublic - Current visibility state
  * @param {function} onNameChange - Handler for name changes (event) => void
- * @param {function} onDescriptionChange - Handler for description changes (event) => void
  * @param {function} onVisibilityChange - Handler for visibility changes (event) => void
  * @param {function} onSetIsPublic - Handler for setting visibility directly (boolean) => void
  * @param {string} nameValidationState - 'initial' | 'checking' | 'available' | 'unavailable' | 'warning'
  * @param {string} nameErrorMessage - Error message for name field
- * @param {string} descriptionError - Error message for description field
  * @param {boolean} isNameOverLimit - Name exceeds 200 characters
- * @param {boolean} isDescriptionOverLimit - Description exceeds 5000 characters
  * @param {string} className - Additional CSS class
  * @param {boolean} isEdit - If true, uses compact visibility variant (single line, no borders)
  */
 const CollectionFormFields = ({
   name,
-  description,
   isPublic,
   onNameChange,
-  onDescriptionChange,
   onVisibilityChange,
   onSetIsPublic,
   nameValidationState,
   nameErrorMessage,
-  descriptionError,
   isNameOverLimit,
-  isDescriptionOverLimit,
   className,
   isEdit,
   followerCount = 0,
@@ -153,43 +146,6 @@ const CollectionFormFields = ({
           }
         />
 
-        <TextField
-          fullWidth
-          label="Description"
-          value={description}
-          onChange={onDescriptionChange}
-          placeholder="Describe your collection's purpose, scope, or contents..."
-          className={`${classes.formField} ${classes.descriptionField}`}
-          variant="outlined"
-          size="small"
-          multiline
-          minRows={8}
-          InputLabelProps={{
-            shrink: true,
-            className: classes.fieldLabel,
-          }}
-          helperText={
-            <span className={classes.helperTextContainer}>
-              <span>
-                {isDescriptionOverLimit && (
-                  <span className={classes.helperTextUnavailable}>
-                    Description cannot exceed 5000 characters
-                  </span>
-                )}
-              </span>
-              <span
-                className={
-                  isDescriptionOverLimit
-                    ? classes.characterCountOverLimit
-                    : classes.characterCount
-                }
-              >
-                {description.length}/5000 characters
-              </span>
-            </span>
-          }
-        />
-
         <FormControl component="fieldset" className={classes.visibilitySection}>
           <FormLabel component="legend" className={classes.visibilityLabel}>
             Visibility
@@ -270,10 +226,8 @@ const CollectionFormFields = ({
 
 CollectionFormFields.propTypes = {
   name: PropTypes.string.isRequired,
-  description: PropTypes.string.isRequired,
   isPublic: PropTypes.bool.isRequired,
   onNameChange: PropTypes.func.isRequired,
-  onDescriptionChange: PropTypes.func.isRequired,
   onVisibilityChange: PropTypes.func.isRequired,
   onSetIsPublic: PropTypes.func.isRequired,
   nameValidationState: PropTypes.oneOf([
@@ -285,9 +239,7 @@ CollectionFormFields.propTypes = {
     'unchanged',
   ]).isRequired,
   nameErrorMessage: PropTypes.string,
-  descriptionError: PropTypes.string,
   isNameOverLimit: PropTypes.bool.isRequired,
-  isDescriptionOverLimit: PropTypes.bool.isRequired,
   className: PropTypes.string,
   isEdit: PropTypes.bool,
   followerCount: PropTypes.number,
@@ -295,7 +247,6 @@ CollectionFormFields.propTypes = {
 
 CollectionFormFields.defaultProps = {
   nameErrorMessage: '',
-  descriptionError: '',
   className: '',
   isEdit: false,
   followerCount: 0,

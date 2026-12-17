@@ -13,6 +13,7 @@ import { useCreateWithDatasets } from './hooks/useCreateWithDatasets';
 import { useCreateWithDatasetsStyles } from './styles/createWithDatasetsStyles';
 import CollectionFormFields from '../components/CollectionFormFields';
 import CollectionDatasetsTable from '../components/CollectionDatasetsTable';
+import CollectionFormDescription from '../components/CollectionFormDescription';
 import AddDatasetsModal from '../addDatasets/AddDatasetsModal';
 import ConfirmationDialog from '../../../shared/components/ConfirmationDialog';
 import UniversalButton from '../../../shared/components/UniversalButton';
@@ -136,22 +137,24 @@ const CreateCollectionWithDatasetsModal = ({ open, onClose }) => {
             <Box className={classes.leftPanel}>
               <CollectionFormFields
                 name={name}
-                description={description}
                 isPublic={isPublic}
                 onNameChange={handleNameChangeEvent}
-                onDescriptionChange={handleDescriptionChangeEvent}
                 onVisibilityChange={handleVisibilityChangeEvent}
                 onSetIsPublic={setIsPublic}
                 nameValidationState={nameValidationState}
                 nameErrorMessage={nameErrorMessage}
-                descriptionError={descriptionError}
                 isNameOverLimit={isNameOverLimit}
-                isDescriptionOverLimit={isDescriptionOverLimit}
               />
             </Box>
 
             {/* RIGHT PANEL */}
             <Box className={classes.rightPanel}>
+              <CollectionFormDescription
+                  description={description}
+                  onDescriptionChange={handleDescriptionChangeEvent}
+                  descriptionError={descriptionError}
+                  isDescriptionOverLimit={isDescriptionOverLimit}
+              />
               <Box className={classes.sectionTitleRow}>
                 <Typography
                   variant="subtitle1"
@@ -169,7 +172,6 @@ const CreateCollectionWithDatasetsModal = ({ open, onClose }) => {
                   ADD DATASETS
                 </UniversalButton>
               </Box>
-
               <CollectionDatasetsTable
                 datasetShortNamesWithStates={datasetShortNamesWithStates}
                 selectedDatasets={selectedDatasets}
