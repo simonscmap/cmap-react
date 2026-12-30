@@ -35,6 +35,7 @@ import { useCollectionFormStyles } from './collectionFormStyles';
  */
 const CollectionFormFields = ({
   name,
+  shortName,
   isPublic,
   onNameChange,
   onVisibilityChange,
@@ -146,6 +147,19 @@ const CollectionFormFields = ({
           }
         />
 
+        {isEdit && (
+          <TextField
+            fullWidth
+            label="Collection URL Slug"
+            value={shortName || 'Generated when saved'}
+            className={classes.formField}
+            variant="outlined"
+            size="small"
+            InputProps={{ readOnly: true }}
+            helperText="This slug is used in the collection URL and stays stable when the collection name changes."
+          />
+        )}
+
         <FormControl component="fieldset" className={classes.visibilitySection}>
           <FormLabel component="legend" className={classes.visibilityLabel}>
             Visibility
@@ -226,6 +240,7 @@ const CollectionFormFields = ({
 
 CollectionFormFields.propTypes = {
   name: PropTypes.string.isRequired,
+  shortName: PropTypes.string,
   isPublic: PropTypes.bool.isRequired,
   onNameChange: PropTypes.func.isRequired,
   onVisibilityChange: PropTypes.func.isRequired,
@@ -247,6 +262,7 @@ CollectionFormFields.propTypes = {
 
 CollectionFormFields.defaultProps = {
   nameErrorMessage: '',
+  shortName: '',
   className: '',
   isEdit: false,
   followerCount: 0,

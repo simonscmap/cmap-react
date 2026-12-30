@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import { makeStyles } from '@material-ui/core/styles';
 import {
@@ -27,6 +28,7 @@ import {
 } from '../shared/copyCollectionDialogConfig';
 import colors from '../../../enums/colors';
 import ReactMarkdown from 'react-markdown';
+import getCollectionPagePath from '../shared/collectionPagePath';
 
 const useStyles = makeStyles((theme) => ({
   collectionLink: {
@@ -35,6 +37,15 @@ const useStyles = makeStyles((theme) => ({
     wordBreak: 'break-word',
     display: 'inline',
     cursor: 'pointer',
+    border: 0,
+    padding: 0,
+    background: 'none',
+    font: 'inherit',
+    textAlign: 'left',
+    textDecoration: 'none',
+    '&:hover': {
+      textDecoration: 'underline',
+    },
   },
   tableContainer: {
     maxHeight: 'none',
@@ -429,25 +440,27 @@ const PublicCollectionsTable = ({ collections = [] }) => {
                 </TableCell>
               </TableRow>
             ) : (
-              collections.map((collection) => (
-                <TableRow key={collection.id} className={classes.tableRow}>
-                  <TableCell className={classes.nameCell}>
-                    <Box>
-                      <Typography
-                        variant="body2"
-                        className={classes.collectionLink}
-                        onClick={() => handlePreview(collection)}
-                      >
-                        {collection.name}
-                      </Typography>
-                      {collection.description && (
-                        // <Tooltip
-                        //   title={collection.description}
-                        //   classes={{ tooltip: classes.tooltip }}
-                        //   PopperProps={{
-                        //     style: { zIndex: 9901 },
-                        //   }}
-                        // >
+              collections.map((collection) => {
+                const collectionPagePath = getCollectionPagePath(collection);
+                return (
+                  <TableRow key={collection.id} className={classes.tableRow}>
+                    <TableCell className={classes.nameCell}>
+                      <Box>
+                        <Typography
+                          variant="body2"
+                          component={collectionPagePath ? Link : 'button'}
+                          to={collectionPagePath || undefined}
+                          type={collectionPagePath ? undefined : 'button'}
+                          className={classes.collectionLink}
+                          onClick={
+                            collectionPagePath
+                              ? undefined
+                              : () => handlePreview(collection)
+                          }
+                        >
+                          {collection.name}
+                        </Typography>
+                        {collection.description && (
                           <Typography
                             variant="caption"
                             onClick={() => handlePreviewDescription(collection)}
@@ -463,112 +476,112 @@ const PublicCollectionsTable = ({ collections = [] }) => {
                           >
                             <ReactMarkdown source={collection.description} />
                           </Typography>
-                        //</Tooltip>
-                      )}
-                    </Box>
-                  </TableCell>
-                  <TableCell className={classes.creatorCell}>
-                    <Box
-                      display="flex"
-                      flexDirection="column"
-                      justifyContent="center"
-                    >
-                      <Typography
-                        variant="body2"
-                        noWrap
-                        style={{ color: '#ffffff' }}
-                      >
-                        {collection.ownerName}
-                      </Typography>
-                      {collection.ownerAffiliation && (
-                        <Typography
-                          variant="caption"
-                          style={{ color: 'rgba(255, 255, 255, 0.7)' }}
-                          noWrap
-                        >
-                          {collection.ownerAffiliation}
-                        </Typography>
-                      )}
-                    </Box>
-                  </TableCell>
-                  <TableCell align="center" className={classes.statsCell}>
-                    <Typography variant="body2" noWrap>
-                      {collection.datasetCount || 0}
-                    </Typography>
-                  </TableCell>
-                  <TableCell className={classes.dateCell}>
-                    <Typography variant="body2" noWrap>
-                      {formatDate(collection.createdDate)}
-                    </Typography>
-                  </TableCell>
-                  <TableCell align="center" className={classes.statsCell}>
-                    <Typography variant="body2" noWrap>
-                      {collection.views ?? 0}
-                    </Typography>
-                  </TableCell>
-                  <TableCell align="center" className={classes.statsCell}>
-                    <Typography variant="body2" noWrap>
-                      {collection.downloads ?? 0}
-                    </Typography>
-                  </TableCell>
-                  <TableCell align="center" className={classes.statsCell}>
-                    <Typography variant="body2" noWrap>
-                      {collection.copies ?? 0}
-                    </Typography>
-                  </TableCell>
-                  <TableCell align="center" className={classes.statsCell}>
-                    <Typography variant="body2" noWrap>
-                      {collection.followerCount ?? 0}
-                    </Typography>
-                  </TableCell>
-                  <TableCell className={classes.statsCell}>
-                    <Box display="flex" flexDirection="row" alignItems="center" style={{ gap: '4px', flexWrap: 'nowrap' }}>
-                      <CollectionDownloadButton
-                        disabled={
-                          !collection.datasets || collection.datasets.length === 0
-                        }
-                        onClick={() => handleDownload(collection)}
-                        size="medium"
-                        label="Download"
-                      />
-                      <UniversalButton
-                        variant="primary"
-                        size="medium"
-                        onClick={() => handleCopy(collection.id)}
-                        disabled={copyingId === collection.id}
-                      >
-                        {copyingId === collection.id ? (
-                          <CircularProgress
-                            size={14}
-                            style={{ color: 'rgba(105, 255, 242, 0.2)' }}
-                          />
-                        ) : (
-                          'Copy'
                         )}
-                      </UniversalButton>
-                      {!collection.isOwner && (
-                        <UniversalButton
-                          variant={collection.isFollowing ? 'primary' : 'primary'}
-                          size="medium"
-                          onClick={() => handleFollow(collection)}
-                          disabled={collection.isFollowing || followPendingIds.has(collection.id)}
+                      </Box>
+                    </TableCell>
+                    <TableCell className={classes.creatorCell}>
+                      <Box
+                        display="flex"
+                        flexDirection="column"
+                        justifyContent="center"
+                      >
+                        <Typography
+                          variant="body2"
+                          noWrap
+                          style={{ color: '#ffffff' }}
                         >
-                          {followPendingIds.has(collection.id) ? (
+                          {collection.ownerName}
+                        </Typography>
+                        {collection.ownerAffiliation && (
+                          <Typography
+                            variant="caption"
+                            style={{ color: 'rgba(255, 255, 255, 0.7)' }}
+                            noWrap
+                          >
+                            {collection.ownerAffiliation}
+                          </Typography>
+                        )}
+                      </Box>
+                    </TableCell>
+                    <TableCell align="center" className={classes.statsCell}>
+                      <Typography variant="body2" noWrap>
+                        {collection.datasetCount || 0}
+                      </Typography>
+                    </TableCell>
+                    <TableCell className={classes.dateCell}>
+                      <Typography variant="body2" noWrap>
+                        {formatDate(collection.createdDate)}
+                      </Typography>
+                    </TableCell>
+                    <TableCell align="center" className={classes.statsCell}>
+                      <Typography variant="body2" noWrap>
+                        {collection.views ?? 0}
+                      </Typography>
+                    </TableCell>
+                    <TableCell align="center" className={classes.statsCell}>
+                      <Typography variant="body2" noWrap>
+                        {collection.downloads ?? 0}
+                      </Typography>
+                    </TableCell>
+                    <TableCell align="center" className={classes.statsCell}>
+                      <Typography variant="body2" noWrap>
+                        {collection.copies ?? 0}
+                      </Typography>
+                    </TableCell>
+                    <TableCell align="center" className={classes.statsCell}>
+                      <Typography variant="body2" noWrap>
+                        {collection.followerCount ?? 0}
+                      </Typography>
+                    </TableCell>
+                    <TableCell className={classes.statsCell}>
+                      <Box display="flex" flexDirection="row" alignItems="center" style={{ gap: '4px', flexWrap: 'nowrap' }}>
+                        <CollectionDownloadButton
+                          disabled={
+                            !collection.datasets || collection.datasets.length === 0
+                          }
+                          onClick={() => handleDownload(collection)}
+                          size="medium"
+                          label="Download"
+                        />
+                        <UniversalButton
+                          variant="primary"
+                          size="medium"
+                          onClick={() => handleCopy(collection.id)}
+                          disabled={copyingId === collection.id}
+                        >
+                          {copyingId === collection.id ? (
                             <CircularProgress
                               size={14}
                               style={{ color: 'rgba(105, 255, 242, 0.2)' }}
                             />
-                          ) : collection.isFollowing ? (
-                            'Following'
                           ) : (
-                            'Follow'
+                            'Copy'
                           )}
                         </UniversalButton>
-                      )}
-                    </Box>
-                  </TableCell>
-                </TableRow>
-              ))
+                        {!collection.isOwner && (
+                          <UniversalButton
+                            variant={collection.isFollowing ? 'primary' : 'primary'}
+                            size="medium"
+                            onClick={() => handleFollow(collection)}
+                            disabled={collection.isFollowing || followPendingIds.has(collection.id)}
+                          >
+                            {followPendingIds.has(collection.id) ? (
+                              <CircularProgress
+                                size={14}
+                                style={{ color: 'rgba(105, 255, 242, 0.2)' }}
+                              />
+                            ) : collection.isFollowing ? (
+                              'Following'
+                            ) : (
+                              'Follow'
+                            )}
+                          </UniversalButton>
+                        )}
+                      </Box>
+                    </TableCell>
+                  </TableRow>
+                );
+              })
             )}
           </TableBody>
         </Table>

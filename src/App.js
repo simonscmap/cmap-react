@@ -20,6 +20,9 @@ import FourOhFour from './Components/FourOhFour';
 
 // Lasy loaded components
 const About = lazy(() => import('./Components/About.js'));
+const CollectionByShortNamePage = lazy(
+  () => import('./features/collections/pages/CollectionByShortNamePage'),
+);
 const ApiKeyManagement = lazy(
   () => import('./Components/User/ApiKeyManagement'),
 );
@@ -113,6 +116,11 @@ class App extends Component {
                       <Route exact path="/collections">
                         <CollectionsPage />
                       </Route>
+                      <Route
+                        exact
+                        path="/collections/:shortName"
+                        component={CollectionByShortNamePage}
+                      />
                       <Route exact path="/catalog-search-dev">
                         <CatalogSearchDevPage />
                       </Route>

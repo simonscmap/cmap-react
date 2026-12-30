@@ -471,8 +471,9 @@ const useCollectionsStore = create((set, get) => ({
         return serverCollection;
       } else if (response.status === 409) {
         get().removeOptimisticCollection(optimisticId);
+        const errorData = await response.json();
         throw new HttpError(
-          'A collection with this name already exists',
+          errorData.message || 'A collection with this name already exists',
           response.status,
         );
       } else {
@@ -626,6 +627,12 @@ const useCollectionsStore = create((set, get) => ({
       } else if (response.status === 404) {
         throw new HttpError(
           'Collection not found or not accessible',
+          response.status,
+        );
+      } else if (response.status === 409) {
+        const errorData = await response.json();
+        throw new HttpError(
+          errorData.message || 'The copied collection URL is already in use',
           response.status,
         );
       } else {

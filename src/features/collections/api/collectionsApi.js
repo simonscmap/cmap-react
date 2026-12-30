@@ -8,6 +8,7 @@ import { fetchPreviewFromLocalDb } from './localPreviewAdapter';
  * Endpoint Authentication Summary:
  * - GET /api/collections - Optional auth (anonymous users see only public collections)
  * - GET /api/collections/:id - REQUIRED auth (401 if not authenticated)
+ * - GET /api/collections/findByName/:shortName - Optional auth (public collections are accessible anonymously)
  * - POST /api/collections - REQUIRED auth
  * - PATCH /api/collections/:id - REQUIRED auth
  * - DELETE /api/collections/:id - REQUIRED auth
@@ -34,6 +35,7 @@ import { fetchPreviewFromLocalDb } from './localPreviewAdapter';
 /**
  * @typedef {Object} Collection
  * @property {number} id - Unique collection identifier
+ * @property {string} [shortName] - Server-generated URL slug
  * @property {string} name - Collection name (max 200 chars)
  * @property {string|null} description - Collection description (max 5000 chars)
  * @property {boolean} isPublic - Whether collection is publicly visible
@@ -52,6 +54,7 @@ import { fetchPreviewFromLocalDb } from './localPreviewAdapter';
 /**
  * @typedef {Object} CollectionDetail - Detailed collection response (from detail endpoint)
  * @property {number} id - Unique collection identifier
+ * @property {string|null} [shortName] - Server-generated URL slug
  * @property {string} name - Collection name (max 200 chars)
  * @property {string|null} description - Collection description (max 5000 chars)
  * @property {boolean} isPublic - Whether collection is publicly visible
@@ -129,6 +132,29 @@ collectionsAPI.getCollectionById = async (id, params = {}) => {
 };
 
 /**
+ * Retrieve a collection using its server-generated URL slug
+ * @param {string} shortName - Collection short name
+ * @param {Object} [params] - Query parameters
+ * @param {boolean} [params.includeDatasets=true] - Include dataset details
+ * @returns {Promise<Response>} Complete collection response
+ * @throws {Error} 404: Collection not found or not accessible, 500: Server error
+ */
+collectionsAPI.getCollectionByShortName = async (shortName, params = {}) => {
+  const searchParams = new URLSearchParams();
+
+  if (params.includeDatasets !== undefined) {
+    searchParams.append('includeDatasets', params.includeDatasets);
+  }
+
+  const queryString = searchParams.toString();
+  const endpoint = `${apiUrl}/api/collections/findByName/${encodeURIComponent(
+    shortName,
+  )}${queryString ? `?${queryString}` : ''}`;
+
+  return await fetchWithAuth(endpoint, fetchOptions);
+};
+
+/**
  * Retrieve detailed information about a specific collection (alias for getCollectionById)
  * @deprecated This endpoint is deprecated and will be removed in a future version.
  * The createCollection endpoint now returns the complete collection object.
@@ -150,11 +176,11 @@ collectionsAPI.getCollection = collectionsAPI.getCollectionById;
  * @param {string} [data.description] - Collection description (optional, 0-5000 characters)
  * @param {boolean} [data.isPublic=false] - Whether collection is publicly visible (default false)
  * @param {string[]} [data.datasets] - Array of dataset short names to add to collection
- * @returns {Promise<Response>} Response body: Complete collection object with all metadata
+ * @returns {Promise<Response>} Response body: Complete collection object with all metadata, including a server-generated shortName
  * @throws {Error} 401: Unauthorized, 500: Server error
  * @description Creates a new collection. Invalid dataset names are skipped, not rejected.
  * The response includes the full collection object with all metadata including:
- * - All standard collection fields (id, name, description, etc.)
+ * - All standard collection fields (id, shortName, name, description, etc.)
  * - downloads, views, and copies counts (will be 0 for new collection)
  * - datasets array with isInvalid flags for any datasets that couldn't be added
  */
@@ -193,11 +219,11 @@ collectionsAPI.deleteCollection = async (id) => {
  * @param {string} data.description - Collection description (required, 0-5000 characters)
  * @param {boolean} data.isPublic - Whether collection is publicly visible (required)
  * @param {string[]} data.datasets - Array of dataset short names (required, can be empty)
- * @returns {Promise<Response>} Response body: Complete collection object with all metadata
+ * @returns {Promise<Response>} Response body: Complete collection object with all metadata, including a server-generated shortName
  * @throws {Error} 400: Validation errors, 401: Unauthorized, 403: Not collection owner, 404: Collection not found, 409: Name conflict, 500: Server error
  * @description Updates all fields of an existing collection. Returns the updated collection
  * with server-validated timestamps, accurate dataset counts, and complete dataset metadata including:
- * - All standard collection fields (id, name, description, etc.)
+ * - All standard collection fields (id, shortName, name, description, etc.)
  * - downloads, views, and copies counts
  * - datasets array with isInvalid flags for any datasets that couldn't be added
  * Only the collection owner can update. Name uniqueness is scoped per user.
@@ -243,7 +269,7 @@ collectionsAPI.verifyCollectionName = async (name, collectionId) => {
  * @description Creates a copy of the specified collection, including all valid datasets.
  * Invalid datasets (removed from catalog) are NOT copied to the new collection.
  * Returns the complete new collection object owned by the authenticated user including:
- * - All standard collection fields (id, name, description, etc.)
+ * - All standard collection fields (id, shortName, name, description, etc.)
  * - downloads, views, and copies counts (will be 0 for new collection)
  * - datasets array containing only valid datasets from the source collection
  * The copied collection name will have " copy" appended (or " copy 2", " copy 3", etc.) to avoid conflicts.

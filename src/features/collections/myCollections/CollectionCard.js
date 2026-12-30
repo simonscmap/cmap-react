@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   Card,
   CardContent,
@@ -6,6 +7,7 @@ import {
   Typography,
   Box,
   CircularProgress,
+  Link as MuiLink,
 } from '@material-ui/core';
 import { makeStyles } from '@material-ui/core/styles';
 import { useDispatch } from 'react-redux';
@@ -23,6 +25,7 @@ import PreviewDescription from '../previewDescription';
 import CollectionStatusBadge from '../components/CollectionStatusBadge';
 import { snackbarOpen } from '../../../Redux/actions/ui';
 import ReactMarkdown from 'react-markdown';
+import getCollectionPagePath from '../shared/collectionPagePath';
 
 const useStyles = makeStyles((theme) => ({
   cardContainer: {
@@ -94,6 +97,10 @@ const useStyles = makeStyles((theme) => ({
     border: 0,
     padding: 0,
     cursor: 'pointer',
+    textDecoration: 'none',
+    '&:hover': {
+      textDecoration: 'underline',
+    },
   },
   statusChips: {
     display: 'flex',
@@ -113,6 +120,26 @@ const useStyles = makeStyles((theme) => ({
   warningIcon: {
     color: colors.errorYellow,
     fontSize: '1rem',
+  },
+  descriptionContainer: {
+    position: 'relative',
+  },
+  readMoreLink: {
+    position: 'absolute',
+    right: 0,
+    bottom: 0,
+    transform: 'translateY(-4px)',
+    border: 0,
+    padding: `0 0 0 ${theme.spacing(0.5)}px`,
+    cursor: 'pointer',
+    content: '',
+    display: 'inline-block',
+    width: '1em',
+    height: '1em',
+    marginLeft: '0.25em',
+    backgroundSize: '100%',
+    backgroundImage:
+      'url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20fill=%22%23ffffff%22%20viewBox=%220%200%2012.2%2012.2%22%20width=%2214%22%20height=%2214%22%3E%3Cpath%20d=%22M5.7%200v1.5h4L4.5%206.7l1%201.1%205.3-5.2v3.9h1.4V0z%22/%3E%3Cpath%20fill=%22none%22%20d=%22M3.4%206.7l3-2.9H1.5v7h7V5.9l-3%202.9z%22/%3E%3Cpath%20d=%22M8.5%205.9v4.9h-7v-7h4.9l1.5-1.6H0v10h10V4.4z%22/%3E%3C/svg%3E")',
   },
 }));
 
@@ -149,6 +176,8 @@ const CollectionCard = ({ collection, isPending = false }) => {
   const invalidDatasetCount = collection.datasets
     ? collection.datasets.filter((dataset) => dataset.isInvalid === true).length
     : 0;
+
+  const collectionPagePath = getCollectionPagePath(collection);
 
   const handleEdit = () => {
     setEditModalOpen(true);
@@ -211,10 +240,11 @@ const CollectionCard = ({ collection, isPending = false }) => {
           <Box className={classes.titleRow}>
             <Typography
               variant="h5"
-              component="button"
-              type="button"
+              component={collectionPagePath ? Link : 'button'}
+              to={collectionPagePath || undefined}
+              type={collectionPagePath ? undefined : 'button'}
               className={classes.title}
-              onClick={handlePreview}
+              onClick={collectionPagePath ? undefined : handlePreview}
             >
               {collection.name}
             </Typography>
@@ -227,23 +257,32 @@ const CollectionCard = ({ collection, isPending = false }) => {
           </Box>
 
           {collection.description && (
-            <Typography
-              variant="body2"
-              onClick={handlePreviewDescription}
-              paragraph
-              style={{
-                color: 'white', 
-                fontSize: '1rem',
-                wordWrap: 'break-word',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-                display: '-webkit-box',
-                WebkitLineClamp: 3,
-                WebkitBoxOrient: 'vertical',
-              }}
-            >
-              <ReactMarkdown source={collection.description} />
-            </Typography>
+            <Box className={classes.descriptionContainer}>
+              <Typography
+                variant="body2"
+                onClick={handlePreviewDescription}
+                style={{
+                  color: 'white',
+                  fontSize: '1rem',
+                  wordWrap: 'break-word',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  display: '-webkit-box',
+                  WebkitLineClamp: 3,
+                  WebkitBoxOrient: 'vertical',
+                  paddingRight: '1.0rem',
+                  marginBottom: 0,
+                }}
+              >
+                <ReactMarkdown source={collection.description} />
+              </Typography>
+              <MuiLink
+                component="button"
+                className={classes.readMoreLink}
+                onClick={handlePreviewDescription}
+              >
+              </MuiLink>
+            </Box>
           )}
 
           <Box className={classes.metadataSection}>
@@ -285,7 +324,7 @@ const CollectionCard = ({ collection, isPending = false }) => {
             )}
           </Box>
           <Box className={classes.buttonGroup}>
-            {collection.description && (
+            {/* {collection.description && (
             <UniversalButton
               variant="primary"
               size="medium"
@@ -293,7 +332,7 @@ const CollectionCard = ({ collection, isPending = false }) => {
             >
               DESCRIPTION
             </UniversalButton>
-            )}
+            )} */}
             <UniversalButton
               variant="primary"
               size="medium"

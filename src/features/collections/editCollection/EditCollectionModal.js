@@ -487,6 +487,7 @@ const EditCollectionModal = ({ open, onClose, collectionId }) => {
               </Typography>
               <CollectionFormFields
                 name={collection.name}
+                shortName={collection.shortName}
                 isPublic={collection.isPublic}
                 onNameChange={handleNameChangeEvent}
                 onVisibilityChange={handleVisibilityChangeEvent}
